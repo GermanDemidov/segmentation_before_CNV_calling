@@ -55,8 +55,11 @@ def merge_coverage_file(bed_file, coverage_file, output_file):
     bedFile = defaultdict(list)
     header = ""
     with open(coverage_file) as f:
-        header = f.readline().strip()
         for line in f:
+            # header only if present: tools like mosdepth write no header line
+            if line.startswith("#") or line.startswith("chr\tstart"):
+                header = line.strip()
+                continue
             splitted_cov = line.strip().split("\t")
             splitted_cov[1] = int(splitted_cov[1])
             splitted_cov[2] = int(splitted_cov[2])
@@ -71,7 +74,7 @@ def merge_coverage_file(bed_file, coverage_file, output_file):
     for key in coverages.keys():
         coverages[key] = sorted(coverages[key], key=operator.itemgetter(0, 1))
         bedFile[key] = sorted(bedFile[key], key=operator.itemgetter(0, 1))
-    lines_to_write = [header]
+    lines_to_write = [header] if header else []
     for chrom in coverages.keys():
         coverages_location = 0
         cluster = [bedFile[chrom][0]]
